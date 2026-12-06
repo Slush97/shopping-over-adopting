@@ -1,0 +1,17 @@
+# Office lock files and OS clutter
+~$*
+.~lock.*
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Power BI local caches, if a report is ever added
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+# Python / editor
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+.claude/

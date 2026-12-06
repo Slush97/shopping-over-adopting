@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shopping over adopting: Austin shelter outcomes, 2014–2024</title>
+<meta name="description" content="What decides which shelter cats and dogs get adopted? An interactive look at 156,205 Austin Animal Center outcomes, 2014–2024.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='8' fill='%233F7556'/%3E%3C/svg%3E">
+<style>
+/* Palette and type from the final deck (presentation/build.js, theme "Shelter Sage"). */
+:root {
+  --ink: #1F2B24; --deep: #22372B; --dog: #3F7556; --cat: #B04A6E;
+  --dog-tint: #E6F0E9; --cat-tint: #F8E6EC; --muted: #56645B; --cat-text: #9A3C5E;
+  --wash: #F2F7F3; --white: #FFFFFF; --line: #D5E0DA; --grid: #E6ECE8;
+  --font: Candara, "Segoe UI", "Helvetica Neue", system-ui, sans-serif;
+  --measure: 680px; --page: 1040px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+body { margin: 0; font-family: var(--font); font-size: 19px; color: var(--ink); background: var(--white); line-height: 1.55; -webkit-text-size-adjust: 100%; }
+a { color: var(--dog); text-underline-offset: 2px; }
+h1, h2, h3 { color: var(--deep); line-height: 1.12; margin: 0; font-weight: 700; }
+p { margin: 0 0 1em; }
+.page { max-width: var(--page); margin: 0 auto; padding: 0 28px; }
+.prose { max-width: var(--measure); }
+
+/* Cover: deep green with the deck's two pebbles */
+.cover { background: var(--deep); color: var(--white); position: relative; overflow: hidden; padding: 64px 0 56px; }
+.cover .pebble { position: absolute; border-radius: 50%; }
+.cover .p1 { width: 440px; height: 410px; background: var(--cat-tint); right: -130px; bottom: -230px; }
+.cover .p2 { width: 210px; height: 190px; background: var(--dog); right: 100px; top: -80px; }
+.cover .page { position: relative; }
+.kicker { font-size: 17px; color: var(--dog-tint); margin: 0 0 18px; }
+.cover h1 { color: var(--white); font-size: clamp(42px, 7vw, 76px); letter-spacing: -0.01em; }
+.standfirst { font-size: clamp(21px, 2.6vw, 28px); line-height: 1.3; color: var(--cat-tint); max-width: 640px; margin: 18px 0 0; }
+.byline { margin: 30px 0 0; font-size: 16px; color: var(--dog-tint); max-width: 620px; }
+
+/* Filter bar, phrased as a sentence */
+.filters { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.97); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+.filters .page { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 10px; padding-bottom: 10px; font-size: 16px; color: var(--muted); }
+.seg { display: inline-flex; background: var(--wash); border-radius: 999px; padding: 3px; }
+.seg button { font: inherit; font-size: 15px; border: 0; background: transparent; color: var(--ink); padding: 5px 12px; border-radius: 999px; cursor: pointer; min-height: 32px; }
+.seg button[aria-pressed="true"] { background: var(--deep); color: var(--white); }
+select { font: inherit; font-size: 15px; color: var(--ink); background: var(--white); border: 1px solid var(--line); border-radius: 8px; padding: 5px 6px; min-height: 34px; }
+.reset { font: inherit; font-size: 15px; background: none; border: 0; color: var(--dog); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; padding: 6px 2px; margin-left: auto; }
+
+/* Story sections */
+section.q { padding: 72px 0 8px; }
+section.q + section.q { border-top: 1px solid var(--line); margin-top: 48px; }
+section.q h2 { font-size: clamp(30px, 4vw, 42px); max-width: 760px; margin-bottom: 18px; }
+h2 .num { color: var(--dog); margin-right: .35em; }
+.lede { font-size: clamp(20px, 2.3vw, 23px); line-height: 1.45; color: var(--ink); }
+.lede strong { color: var(--deep); }
+
+/* Stat strip: four numbers on a hairline, no boxes */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); margin: 28px 0 8px; border-top: 2px solid var(--deep); }
+.stat { padding: 12px 16px 6px 0; }
+.stat + .stat { padding-left: 16px; border-left: 1px solid var(--line); }
+.stat .value { font-size: clamp(28px, 3.4vw, 38px); font-weight: 700; color: var(--deep); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat .label { font-size: 15px; color: var(--muted); margin-top: 4px; line-height: 1.35; }
+
+/* Figures sit inside the text flow */
+figure { margin: 36px 0 40px; }
+figure.narrow { max-width: var(--measure); }
+.fig-title { font-size: 18px; font-weight: 700; color: var(--deep); margin: 0; }
+.fig-sub { font-size: 15px; color: var(--muted); margin: 2px 0 10px; }
+.chart { width: 100%; position: relative; }
+.chart svg { display: block; overflow: visible; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 15px; color: var(--ink); margin: 0 0 8px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.sw.line { height: 3px; width: 16px; border-radius: 2px; }
+.sw.tick { width: 2px; height: 14px; border-radius: 0; }
+figcaption { font-size: 14px; color: var(--muted); margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--grid); }
+figcaption details { display: inline; }
+figcaption summary { display: inline; cursor: pointer; color: var(--dog); text-decoration: underline; text-underline-offset: 2px; list-style: none; }
+figcaption summary::-webkit-details-marker { display: none; }
+figcaption details[open] summary { margin-bottom: 6px; }
+.scrollx { overflow-x: auto; }
+figcaption table { border-collapse: collapse; margin-top: 6px; font-size: 13px; color: var(--ink); font-variant-numeric: tabular-nums; }
+figcaption th, figcaption td { border-bottom: 1px solid var(--grid); padding: 3px 12px 3px 0; text-align: right; white-space: nowrap; }
+figcaption th:first-child, figcaption td:first-child { text-align: left; }
+.picker { display: inline-flex; align-items: center; gap: 10px; font-size: 17px; color: var(--muted); margin: 4px 0 0; }
+.picker select { font-size: 17px; }
+
+/* Recommendations: a numbered list, not a card grid */
+ol.recs { list-style: none; padding: 0; margin: 24px 0 0; counter-reset: rec; max-width: var(--measure); }
+ol.recs li { counter-increment: rec; display: grid; grid-template-columns: 52px 1fr; padding: 16px 0; border-top: 1px solid var(--line); }
+ol.recs li::before { content: counter(rec); font-size: 34px; font-weight: 700; color: var(--dog); line-height: 1; }
+ol.recs h3 { font-size: 21px; margin-bottom: 4px; }
+ol.recs p { margin: 0; }
+.about p { font-size: 17px; }
+footer { margin-top: 72px; background: var(--deep); color: var(--dog-tint); padding: 32px 0; font-size: 15px; }
+footer a { color: var(--white); }
+footer p { max-width: var(--measure); }
+
+/* Tooltip */
+#tip { position: fixed; z-index: 50; pointer-events: none; background: var(--white); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 22px rgba(31,43,36,.16); padding: 8px 11px; font-size: 13px; line-height: 1.4; max-width: 260px; opacity: 0; transition: opacity .08s; }
+#tip.on { opacity: 1; }
+#tip .t { font-weight: 700; color: var(--deep); margin-bottom: 2px; }
+#tip .r { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+#tip .r span:first-child { display: inline-flex; align-items: center; gap: 6px; }
+#tip .m { color: var(--muted); }
+.hit { cursor: pointer; }
+.err { background: var(--cat-tint); border-radius: 12px; padding: 18px; margin-top: 24px; }
+
+@media (max-width: 760px) {
+  body { font-size: 18px; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .stat:nth-child(3) { padding-left: 0; border-left: 0; }
+  .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
+  section.q { padding-top: 52px; }
+}
+@media (max-width: 560px) {
+  .page { padding: 0 16px; }
+  .cover { padding: 40px 0 36px; }
+  .cover .p1 { width: 200px; height: 180px; right: -120px; bottom: -150px; }
+  .cover .p2 { width: 110px; height: 100px; right: 16px; top: -50px; }
+  .byline { padding-right: 36px; }
+  /* One swipeable row keeps the sticky bar short on phones. */
+  .filters .page { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-top: 8px; padding-bottom: 8px; }
+  .filters .page > * { flex-shrink: 0; }
+  .filters .w { display: none; }
+  .reset { margin-left: 0; }
+  ol.recs li { grid-template-columns: 40px 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header class="cover">
+  <div class="pebble p1" aria-hidden="true"></div><div class="pebble p2" aria-hidden="true"></div>
+  <div class="page">
+    <p class="kicker">OM 422 Visual Analytics, final project</p>
+    <h1>Shopping over adopting</h1>
+    <p class="standfirst">More shelter animals are adopted than ever. Age and breed still decide who waits longest.</p>
+    <p class="byline">156,205 cat and dog outcomes from the Austin Animal Center, 2014 to 2024. By Isabella Williams, Eliott Humes, Sarah Francis and Anika Zimmer.</p>
+  </div>
+</header>
+
+<div class="filters" role="region" aria-label="Filters">
+  <div class="page">
+    <span class="w">Showing</span>
+    <div class="seg" id="f-species" aria-label="Species">
+      <button data-v="all" aria-pressed="true">All animals</button><button data-v="0" aria-pressed="false">Dogs</button><button data-v="1" aria-pressed="false">Cats</button>
+    </div>
+    <span class="w">from</span><select id="f-y0" aria-label="From year"></select>
+    <span>to</span><select id="f-y1" aria-label="To year"></select>
+    <select id="f-age" aria-label="Age group"></select>
+    <span class="w">counting</span>
+    <div class="seg" id="f-rate" aria-label="Adoption rate basis" title="Returns to owner are lost pets reclaimed by their family. They were never up for adoption.">
+      <button data-v="all" aria-pressed="true">All outcomes</button><button data-v="excl" aria-pressed="false">Adoptable only</button>
+    </div>
+    <button class="reset" id="f-reset">Reset</button>
+  </div>
+</div>
+
+<main class="page">
+  <div id="app-error" class="err" hidden></div>
+
+  <section class="q" id="overview">
+    <h2><span class="num">1</span>Are more shelter animals finding homes?</h2>
+    <p class="lede prose" id="a-overview"></p>
+    <div class="stats" id="kpis"></div>
+
+    <figure>
+      <p class="fig-title">Adoption rate by year</p>
+      <p class="fig-sub" id="cap-trend"></p>
+      <div class="legend" id="lg-trend"></div>
+      <div class="chart" id="c-trend"></div>
+      <figcaption><span id="note-trend"></span> <details><summary>Data table</summary><div class="scrollx" id="t-trend"></div></details></figcaption>
+    </figure>
+
+    <div class="prose">
+      <p>Not every animal that leaves the shelter is up for adoption. A lost dog reclaimed by its family counts as an outcome too, and that happens far more often to dogs than to cats. It pulls the dog adoption rate down.</p>
+    </div>
+
+    <figure class="narrow">
+      <p class="fig-title">How animals leave the shelter</p>
+      <p class="fig-sub">Share of outcomes by type</p>
+      <div class="legend" id="lg-mix"></div>
+      <div class="chart" id="c-mix"></div>
+      <figcaption>Set the filter at the top to <em>Adoptable only</em> to leave returns to owner out of every rate on the page. <details><summary>Data table</summary><div class="scrollx" id="t-mix"></div></details></figcaption>
+    </figure>
+  </section>
+
+  <section class="q" id="drivers">
+    <h2><span class="num">2</span>Who waits the longest?</h2>
+    <p class="lede prose" id="a-drivers-age"></p>
+
+    <figure class="narrow">
+      <p class="fig-title">Adoption rate by age at outcome</p>
+      <p class="fig-sub">Every age group is shown, whatever the age filter says</p>
+      <div class="legend" id="lg-age"></div>
+      <div class="chart" id="c-age"></div>
+      <figcaption>Cats behave differently from dogs: they dip at one to three years, then level off. <details><summary>Data table</summary><div class="scrollx" id="t-age"></div></details></figcaption>
+    </figure>
+
+    <div class="prose"><p id="a-drivers-breed"></p></div>
+
+    <figure>
+      <p class="fig-title">Common breeds against their species</p>
+      <p class="fig-sub">Breeds with at least 1,000 outcomes, 2014–2024, lowest adoption rate first. Numbers are the gap to the species rate, in points.</p>
+      <div class="legend" id="lg-breeds"></div>
+      <div class="chart" id="c-breeds"></div>
+      <figcaption>Select a breed to see it year by year in section 4. <details><summary>Data table</summary><div class="scrollx" id="t-breeds"></div></details></figcaption>
+    </figure>
+  </section>
+
+  <section class="q" id="season">
+    <h2><span class="num">3</span>When do adoptions slow down?</h2>
+    <p class="lede prose" id="a-season"></p>
+
+    <figure class="narrow">
+      <p class="fig-title">Adoption rate by month</p>
+      <p class="fig-sub" id="cap-month"></p>
+      <div class="legend" id="lg-month"></div>
+      <div class="chart" id="c-month"></div>
+      <figcaption>Each bar pools that month across the selected years. The line is the average for the whole period. <details><summary>Data table</summary><div class="scrollx" id="t-month"></div></details></figcaption>
+    </figure>
+
+    <div class="prose"><p>The spring dip is not a one-off. It shows up in almost every year, even as the whole grid darkens after 2019, when adoption rose across the board.</p></div>
+
+    <figure>
+      <p class="fig-title">Adoption rate, month by year</p>
+      <div class="legend" id="lg-heat"></div>
+      <div class="chart" id="c-heat"></div>
+      <figcaption>Darker cells mean a higher adoption rate. Cells with fewer than 30 outcomes are left blank. <details><summary>Data table</summary><div class="scrollx" id="t-heat"></div></details></figcaption>
+    </figure>
+  </section>
+
+  <section class="q" id="breed">
+    <h2><span class="num">4</span>How does one breed compare?</h2>
+    <label class="picker">Breed <select id="f-breed"></select></label>
+    <p class="lede prose" id="a-breed" style="margin-top:18px"></p>
+    <div class="stats" id="kpis-breed"></div>
+    <figure>
+      <p class="fig-title" id="h-breed-trend">Adoption rate by year</p>
+      <p class="fig-sub">Against all animals of the same species, under the same filters</p>
+      <div class="legend" id="lg-breed"></div>
+      <div class="chart" id="c-breed"></div>
+      <figcaption>Years with fewer than 30 outcomes for the breed are left out of the line. <details><summary>Data table</summary><div class="scrollx" id="t-breed"></div></details></figcaption>
+    </figure>
+  </section>
+
+  <section class="q" id="act">
+    <h2>What shelters could do with this</h2>
+    <ol class="recs">
+      <li><div><h3>Spotlight adult and senior dogs</h3><p>Only 29% of dogs aged 8 and over are adopted, against 61% of puppies. Reduced fees or featured profiles could close part of that gap.</p></div></li>
+      <li><div><h3>Plan for April and May</h3><p>They are the two weakest months of the year. Foster and adoption drives timed for early spring would target the slowest stretch.</p></div></li>
+      <li><div><h3>Give Pit Bull Mixes visibility</h3><p>They are the most common dog in the shelter and are adopted 7 points below the dog average.</p></div></li>
+      <li><div><h3>Track adoption fairly</h3><p>Leave returns to owner out of the rate to see how often animals that are actually up for adoption find homes.</p></div></li>
+    </ol>
+  </section>
+
+  <section class="q about" id="about">
+    <h2>About the data</h2>
+    <div class="prose">
+      <p>The records come from the City of Austin Open Data Portal (<a href="https://data.austintexas.gov/Health-and-Community-Services/Austin-Animal-Center-Outcomes/9t4d-g238">Austin Animal Center Outcomes</a>), 173,775 rows from October 2013 to May 2025. We kept cats and dogs, which make up 94% of the rows, and the full years 2014 to 2024. That leaves 156,205 outcomes.</p>
+      <p>The adoption rate is adoptions divided by all outcomes. The adoptable-only rate divides by outcomes that were not a return to owner instead. A breed's species rate uses the same year and age filters as the breed, so the gap compares like with like. Change from the year before compares the last year in the selected range with the one before it.</p>
+      <p>Age is the animal's age at outcome. Breed is the shelter's own label. Cat labels mostly describe coat length, and around 2019 the shelter switched from "Domestic Shorthair Mix" to "Domestic Shorthair", so the newer label looks better partly because adoption rose after 2019. The data has no size field.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="page">
+    <p>Shopping over adopting, an OM 422 Visual Analytics project by Isabella Williams, Eliott Humes, Sarah Francis and Anika Zimmer. Data from the City of Austin Open Data Portal. The page draws every chart from pre-aggregated counts (<a href="data/dashboard.json">dashboard.json</a>). Built with assistance from Claude (Anthropic).</p>
+  </div>
+</footer>
+
+<div id="tip" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+const COLOR = { dog: "#3F7556", cat: "#B04A6E", ink: "#1F2B24", deep: "#22372B", muted: "#56645B", grid: "#E6ECE8", line: "#D5E0DA", white: "#FFFFFF" };
+const SPECIES_COLOR = [COLOR.dog, COLOR.cat];
+const SPECIES_PLURAL = ["Dogs", "Cats"];
+const MARKER = ["circle", "diamond"]; // second cue so species never relies on color alone
+// Outcome mix: Adoption is the story, so it gets the deep ink; the rest step down a neutral sage ramp.
+const MIX_COLOR = ["#22372B", "#6E9A80", "#B8CDBF", "#8C6F7A", "#DADFDB"];
+const MIX_TEXT = ["#FFFFFF", "#FFFFFF", "#1F2B24", "#FFFFFF", "#1F2B24"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTHS_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const MIN_N = 30;
+const NS = "http://www.w3.org/2000/svg";
+
+let D; // dashboard.json
+const S = { species: "all", y0: 0, y1: 0, age: "all", excl: false, breed: 0 };
+
+/* ---------- formatting ---------- */
+const fmtInt = (n) => n.toLocaleString("en-US");
+const pct = (r, d = 1) => (r == null || isNaN(r) ? "–" : (r * 100).toFixed(d) + "%");
+const pts = (p) => (p == null || isNaN(p) ? "–" : (p > 0 ? "+" : p < 0 ? "−" : "") + Math.abs(p).toFixed(1) + " pts");
+const absPts = (p) => Math.abs(p).toFixed(1) + " points";
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const ageText = (a) => D.meta.ages[a].replace("Under 1 yr", "under 1").replace(" yr", "").replace("-", "–");
+const sentenceCase = (s) => s.charAt(0) + s.slice(1).toLowerCase();
+
+/* ---------- aggregation (all rates come from counts) ---------- */
+const ADOPT = 4, RTO = 6;
+function agg(pred) {
+  const o = { n: 0, ad: 0, rto: 0, mix: [0, 0, 0, 0, 0] };
+  for (const c of D.cube) {
+    if (!pred(c)) continue;
+    for (let k = 0; k < 5; k++) { o.mix[k] += c[4 + k]; o.n += c[4 + k]; }
+    o.ad += c[ADOPT]; o.rto += c[RTO];
+  }
+  return o;
+}
+function aggBreed(pred) {
+  const o = { n: 0, ad: 0, rto: 0 };
+  for (const c of D.breed_cube) if (pred(c)) { o.n += c[3]; o.ad += c[4]; o.rto += c[5]; }
+  return o;
+}
+function rate(o) {
+  const denom = S.excl ? o.n - o.rto : o.n;
+  return denom > 0 ? o.ad / denom : null;
+}
+const inSpecies = (s) => S.species === "all" || +S.species === s;
+const inYears = (y) => y >= S.y0 && y <= S.y1;
+const inAge = (a) => S.age === "all" || +S.age === a;
+const baseFilter = (c) => inSpecies(c[0]) && inYears(c[1]) && inAge(c[2]);
+const shownSpecies = () => (S.species === "all" ? [0, 1] : [+S.species]);
+const yearLabel = (i) => D.meta.years[i];
+const rangeLabel = () => (S.y0 === S.y1 ? `${yearLabel(S.y0)}` : `${yearLabel(S.y0)}–${yearLabel(S.y1)}`);
+const subjectLabel = () => {
+  const sp = S.species === "all" ? "cats and dogs" : SPECIES_PLURAL[+S.species].toLowerCase();
+  return S.age === "all" ? sp : `${sp} aged ${ageText(+S.age)}`;
+};
+const rateWord = () => (S.excl ? "adoption rate (adoptable animals only)" : "adoption rate");
+
+/* ---------- SVG helpers ---------- */
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function text(parent, x, y, str, attrs = {}) {
+  const t = el("text", { x, y, fill: COLOR.ink, "font-size": 13, "font-family": "inherit", ...attrs }, parent);
+  t.textContent = str;
+  return t;
+}
+function newSvg(container, height) {
+  container.innerHTML = "";
+  const w = Math.max(260, container.clientWidth);
+  const svg = el("svg", { width: w, height, viewBox: `0 0 ${w} ${height}`, role: "img" }, container);
+  return { svg, w, h: height };
+}
+const linear = (d0, d1, r0, r1) => (v) => r0 + ((v - d0) / (d1 - d0 || 1)) * (r1 - r0);
+// Bar with a 4px rounded data end and a square baseline.
+function barPath(x, y, w, h, dir) {
+  const r = Math.min(4, Math.abs(dir === "up" ? h : w) / 2, (dir === "up" ? w : h) / 2);
+  if (dir === "up") return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
+  return `M${x},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h - r}Q${x + w},${y + h} ${x + w - r},${y + h}H${x}Z`;
+}
+function marker(parent, shape, x, y, color) {
+  if (shape === "diamond") return el("rect", { x: x - 4.2, y: y - 4.2, width: 8.4, height: 8.4, fill: color, stroke: COLOR.white, "stroke-width": 2, transform: `rotate(45 ${x} ${y})` }, parent);
+  return el("circle", { cx: x, cy: y, r: 4.5, fill: color, stroke: COLOR.white, "stroke-width": 2 }, parent);
+}
+function yAxis(svg, sy, x0, x1, max, step) {
+  for (let v = 0; v <= max + 1e-9; v += step) {
+    const y = sy(v);
+    el("line", { x1: x0, x2: x1, y1: y, y2: y, stroke: v === 0 ? COLOR.line : COLOR.grid, "stroke-width": 1 }, svg);
+    text(svg, x0 - 8, y + 4, Math.round(v * 100) + "%", { "text-anchor": "end", fill: COLOR.muted, "font-size": 12 });
+  }
+}
+const niceMax = (m) => Math.min(1, Math.max(0.2, Math.ceil((m + 0.02) * 10) / 10));
+function legend(id, items) {
+  document.getElementById(id).innerHTML = items.map(([label, color, kind = "box"]) =>
+    `<span><i class="sw ${kind}" style="background:${color}"></i>${esc(label)}</span>`).join("");
+}
+function speciesLegendItem(s) {
+  const shape = MARKER[s] === "diamond" ? "◆" : "●";
+  return `<span><i class="sw line" style="background:${SPECIES_COLOR[s]}"></i><span style="color:${SPECIES_COLOR[s]};font-size:11px" aria-hidden="true">${shape}</span>${SPECIES_PLURAL[s]}</span>`;
+}
+function table(id, head, rows) {
+  document.getElementById(id).innerHTML = `<table><thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${
+    rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+function stats(id, items) {
+  document.getElementById(id).innerHTML = items.map(([v, l]) => `<div class="stat"><div class="value">${v}</div><div class="label">${l}</div></div>`).join("");
+}
+
+/* ---------- tooltip ---------- */
+const tip = document.getElementById("tip");
+function showTip(html, ev) {
+  tip.innerHTML = html;
+  tip.classList.add("on");
+  const pad = 14, r = tip.getBoundingClientRect();
+  let x = ev.clientX + pad, y = ev.clientY + pad;
+  if (x + r.width > innerWidth - 8) x = ev.clientX - r.width - pad;
+  if (y + r.height > innerHeight - 8) y = ev.clientY - r.height - pad;
+  tip.style.left = Math.max(8, x) + "px";
+  tip.style.top = Math.max(8, y) + "px";
+}
+function hideTip() { tip.classList.remove("on"); }
+function hover(node, htmlFn, onEnter, onLeave) {
+  node.classList.add("hit");
+  node.addEventListener("pointermove", (ev) => { showTip(htmlFn(), ev); onEnter && onEnter(); });
+  node.addEventListener("pointerdown", (ev) => { showTip(htmlFn(), ev); onEnter && onEnter(); });
+  node.addEventListener("pointerleave", () => { hideTip(); onLeave && onLeave(); });
+}
+document.addEventListener("scroll", hideTip, { passive: true });
+const tipRow = (label, value, color, shape) =>
+  `<div class="r"><span>${color ? `<i class="sw" style="background:${color};${shape === "diamond" ? "transform:rotate(45deg) scale(.8)" : shape === "circle" ? "border-radius:50%" : ""}"></i>` : ""}${esc(label)}</span><b>${value}</b></div>`;
+
+/* ---------- line chart (year on x) ---------- */
+function lineChart(container, { series, years, height = 300 }) {
+  const { svg, w, h } = newSvg(container, height);
+  const m = { l: 44, r: 84, t: 12, b: 28 };
+  const all = series.flatMap((s) => s.values.filter((v) => v != null));
+  const max = niceMax(all.length ? Math.max(...all) : 0.5);
+  const sx = years.length === 1 ? () => (m.l + w - m.r) / 2 : linear(years[0], years[years.length - 1], m.l, w - m.r);
+  const sy = linear(0, max, h - m.b, m.t);
+  yAxis(svg, sy, m.l, w - m.r, max, max > 0.5 ? 0.2 : 0.1);
+  const every = w < 460 ? 2 : 1;
+  years.forEach((y, i) => { if (i % every === 0 || i === years.length - 1) text(svg, sx(y), h - 8, String(D.meta.years[y]), { "text-anchor": "middle", fill: COLOR.muted, "font-size": 12 }); });
+  const guide = el("line", { y1: m.t, y2: h - m.b, stroke: COLOR.line, "stroke-width": 1, opacity: 0 }, svg);
+  const ends = [];
+  series.forEach((s) => {
+    let d = "";
+    s.values.forEach((v, i) => { if (v == null) return; d += (d && s.values[i - 1] != null ? "L" : "M") + sx(years[i]) + "," + sy(v); });
+    el("path", { d, fill: "none", stroke: s.color, "stroke-width": s.weight || 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+    if (s.marker) s.values.forEach((v, i) => { if (v != null) marker(svg, s.marker, sx(years[i]), sy(v), s.color); });
+    const li = s.values.map((v, i) => (v != null ? i : -1)).filter((i) => i >= 0).pop();
+    if (li != null && li >= 0) ends.push({ y: sy(s.values[li]), x: sx(years[li]), label: `${s.short || s.name} ${pct(s.values[li], 0)}` });
+  });
+  // End labels: nudge apart only as far as needed to avoid overlap.
+  ends.sort((a, b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 15) { const mid = (ends[i].y + ends[i - 1].y) / 2; ends[i - 1].y = mid - 7.5; ends[i].y = mid + 7.5; }
+  ends.forEach((e) => text(svg, e.x + 10, e.y + 4, e.label, { "font-size": 13, "font-weight": 700, fill: COLOR.ink }));
+  // Hover columns: one per year, crosshair + all series in the tooltip.
+  const colW = years.length > 1 ? (sx(years[1]) - sx(years[0])) : w - m.l - m.r;
+  years.forEach((y, i) => {
+    const r = el("rect", { x: sx(y) - colW / 2, y: m.t, width: colW, height: h - m.t - m.b, fill: "transparent" }, svg);
+    hover(r, () => `<div class="t">${D.meta.years[y]}</div>` + series.map((s) =>
+      tipRow(s.name, pct(s.values[i]), s.color, s.marker) + (s.ns ? `<div class="m" style="text-align:right">${fmtInt(s.ns[i])} outcomes</div>` : "")).join(""),
+    () => { guide.setAttribute("x1", sx(y)); guide.setAttribute("x2", sx(y)); guide.setAttribute("opacity", 1); },
+    () => guide.setAttribute("opacity", 0));
+  });
+  svg.setAttribute("aria-label", series.map((s) => `${s.name}: ${s.values.map((v, i) => `${D.meta.years[years[i]]} ${pct(v, 0)}`).join(", ")}`).join(". "));
+}
+
+/* ---------- sections ---------- */
+function yearsInRange() { const ys = []; for (let y = S.y0; y <= S.y1; y++) ys.push(y); return ys; }
+
+// Says whether most of a rise came after 2019, when the range straddles it and that is true.
+function splitNote(r0, r1) {
+  const mid = D.meta.years.indexOf(2019);
+  if (!(S.y0 < mid && S.y1 > mid) || r1 <= r0) return "";
+  const rm = rate(agg((c) => inSpecies(c[0]) && inAge(c[2]) && c[1] === mid));
+  return rm != null && r1 - rm > rm - r0 ? ", and most of the climb came after 2019" : "";
+}
+
+function renderOverview() {
+  const tot = agg(baseFilter);
+  const ys = yearsInRange();
+  const last = S.y1, prev = S.y1 - 1;
+  const lastO = agg((c) => inSpecies(c[0]) && inAge(c[2]) && c[1] === last);
+  const prevO = prev >= 0 ? agg((c) => inSpecies(c[0]) && inAge(c[2]) && c[1] === prev) : null;
+  const yoyPts = prevO && rate(prevO) != null ? (rate(lastO) - rate(prevO)) * 100 : null;
+  const volPct = prevO && prevO.n ? (lastO.n - prevO.n) / prevO.n : null;
+  const firstO = agg((c) => inSpecies(c[0]) && inAge(c[2]) && c[1] === S.y0);
+  stats("kpis", [
+    [fmtInt(tot.n), `outcomes${volPct == null ? "" : `, ${volPct >= 0 ? "up" : "down"} ${Math.abs(volPct * 100).toFixed(0)}% in ${yearLabel(last)}`}`],
+    [pct(rate(tot)), S.excl ? "of adoptable animals adopted" : "adopted"],
+    [pts(yoyPts), prev >= 0 ? `change in the rate, ${yearLabel(last)} vs ${yearLabel(prev)}` : "change from the year before"],
+    [pct(tot.n ? tot.rto / tot.n : null), "returned to their owner"],
+  ]);
+
+  const r0 = rate(firstO), r1 = rate(lastO);
+  document.getElementById("a-overview").innerHTML = S.y0 === S.y1
+    ? `In ${yearLabel(S.y0)}, ${pct(rate(tot), 0)} of ${subjectLabel()} leaving the shelter were adopted.`
+    : `${r1 - r0 > 0.1 ? "Yes, by a wide margin. " : r1 > r0 ? "Yes. " : r1 < r0 ? "Not in this period. " : ""}The ${rateWord()} for ${subjectLabel()} went from <strong>${pct(r0, 0)}</strong> in ${yearLabel(S.y0)} to <strong>${pct(r1, 0)}</strong> in ${yearLabel(S.y1)}${splitNote(r0, r1)}.`;
+
+  const series = shownSpecies().map((s) => {
+    const os = ys.map((y) => agg((c) => c[0] === s && c[1] === y && inAge(c[2])));
+    return { name: SPECIES_PLURAL[s], short: SPECIES_PLURAL[s], color: SPECIES_COLOR[s], marker: MARKER[s], values: os.map(rate), ns: os.map((o) => o.n) };
+  });
+  document.getElementById("lg-trend").innerHTML = shownSpecies().map(speciesLegendItem).join("");
+  document.getElementById("cap-trend").textContent = `${S.excl ? "Adoptions as a share of outcomes that were not returns to owner" : "Adoptions as a share of all outcomes"}, ${rangeLabel()}`;
+  lineChart(document.getElementById("c-trend"), { series, years: ys });
+  // Note what the lines show: which species led in how many of the selected years.
+  const note = document.getElementById("note-trend");
+  if (series.length === 2) {
+    const catLead = ys.filter((_, i) => series[1].values[i] > series[0].values[i]).length;
+    note.textContent = `Cats had the higher rate in ${catLead} of ${ys.length} years${series[0].values[ys.length - 1] > series[1].values[ys.length - 1] ? `, and dogs led in ${yearLabel(S.y1)}` : ""}.`;
+  } else note.textContent = `Hover a year for the exact rate and number of outcomes.`;
+  table("t-trend", ["Year", ...series.flatMap((s) => [s.name + " rate", s.name + " outcomes"])],
+    ys.map((y, i) => [D.meta.years[y], ...series.flatMap((s) => [pct(s.values[i]), fmtInt(s.ns[i])])]));
+
+  renderMix();
+}
+
+function renderMix() {
+  const box = document.getElementById("c-mix");
+  const rows = shownSpecies().map((s) => ({ label: SPECIES_PLURAL[s], o: agg((c) => c[0] === s && inYears(c[1]) && inAge(c[2])) }));
+  const rowH = 36, gap = 34;
+  const { svg, w } = newSvg(box, rows.length * (rowH + gap) - gap + 26);
+  const outcomeNames = D.meta.outcomes.map(sentenceCase);
+  legend("lg-mix", outcomeNames.map((o, k) => [o, MIX_COLOR[k]]));
+  rows.forEach((r, i) => {
+    const y = i * (rowH + gap) + 22;
+    text(svg, 0, y - 7, r.label, { "font-weight": 700, fill: COLOR.deep, "font-size": 14 });
+    text(svg, w, y - 7, `${fmtInt(r.o.n)} outcomes`, { "text-anchor": "end", fill: COLOR.muted, "font-size": 13 });
+    let x = 0;
+    r.o.mix.forEach((v, k) => {
+      const share = r.o.n ? v / r.o.n : 0;
+      const wSeg = share * w;
+      if (wSeg <= 0) return;
+      const segW = Math.max(0, wSeg - 2); // 2px surface gap between segments
+      const rect = el("rect", { x, y, width: segW, height: rowH, fill: MIX_COLOR[k], rx: 3 }, svg);
+      const label = pct(share, 0);
+      if (segW > label.length * 8 + 12) text(svg, x + segW / 2, y + rowH / 2 + 5, label, { "text-anchor": "middle", fill: MIX_TEXT[k], "font-weight": 700, "font-size": 14, "pointer-events": "none" });
+      hover(rect, () => `<div class="t">${r.label}: ${outcomeNames[k].toLowerCase()}</div>${tipRow("Share", pct(share), MIX_COLOR[k])}${tipRow("Outcomes", fmtInt(v))}`,
+        () => rect.setAttribute("opacity", .85), () => rect.setAttribute("opacity", 1));
+      x += wSeg;
+    });
+  });
+  table("t-mix", ["Species", ...outcomeNames], rows.map((r) => [r.label, ...r.o.mix.map((v) => `${fmtInt(v)} (${pct(r.o.n ? v / r.o.n : 0)})`)]));
+}
+
+function renderAge() {
+  const box = document.getElementById("c-age");
+  const sp = shownSpecies();
+  const ages = D.meta.ages;
+  const data = sp.map((s) => ages.map((_, a) => agg((c) => c[0] === s && inYears(c[1]) && c[2] === a)));
+  const rates = data.map((row) => row.map(rate));
+  const { svg, w, h } = newSvg(box, 280);
+  const m = { l: 44, r: 4, t: 20, b: 30 };
+  const max = niceMax(Math.max(...rates.flat().filter((v) => v != null)));
+  const sy = linear(0, max, h - m.b, m.t);
+  yAxis(svg, sy, m.l, w - m.r, max, max > 0.5 ? 0.2 : 0.1);
+  const band = (w - m.l - m.r) / ages.length;
+  const barW = Math.min(30, (band * 0.6) / sp.length - 2);
+  ages.forEach((ag, a) => {
+    const cx = m.l + band * a + band / 2;
+    const dim = S.age !== "all" && +S.age !== a;
+    text(svg, cx, h - 9, a === 0 ? "Under 1" : ageText(a) + " yrs", { "text-anchor": "middle", fill: dim ? "#8A968F" : COLOR.ink, "font-size": 13 });
+    sp.forEach((s, j) => {
+      const v = rates[j][a]; if (v == null) return;
+      const x = cx - (sp.length * (barW + 2)) / 2 + j * (barW + 2) + 1;
+      const y = sy(v);
+      const p = el("path", { d: barPath(x, y, barW, sy(0) - y, "up"), fill: SPECIES_COLOR[s], opacity: dim ? 0.3 : 1 }, svg);
+      if (barW >= 22) text(svg, x + barW / 2, y - 6, pct(v, 0), { "text-anchor": "middle", "font-size": 12, fill: COLOR.ink, "font-weight": 700 });
+      hover(p, () => `<div class="t">${SPECIES_PLURAL[s]}, ${a === 0 ? "under 1 year" : ageText(a) + " years"}</div>${tipRow("Adoption rate", pct(v), SPECIES_COLOR[s], MARKER[s])}${tipRow("Outcomes", fmtInt(data[j][a].n))}`);
+    });
+  });
+  legend("lg-age", sp.map((s) => [SPECIES_PLURAL[s], SPECIES_COLOR[s]]));
+  table("t-age", ["Age", ...sp.flatMap((s) => [SPECIES_PLURAL[s] + " rate", SPECIES_PLURAL[s] + " outcomes"])],
+    ages.map((ag, a) => [ag, ...sp.flatMap((s, j) => [pct(rates[j][a]), fmtInt(data[j][a].n)])]));
+  return { rates, sp };
+}
+
+function benchmark(s) { return rate(agg((c) => c[0] === s && inYears(c[1]) && inAge(c[2]))); }
+
+function renderBreeds() {
+  const box = document.getElementById("c-breeds");
+  const bench = [benchmark(0), benchmark(1)];
+  const rows = D.breeds.map((b, i) => ({ i, ...b, s: D.meta.species.indexOf(b.species), o: aggBreed((c) => c[0] === i && inYears(c[1]) && inAge(c[2])) }))
+    .filter((b) => b.n >= 1000 && inSpecies(b.s) && b.o.n > 0)
+    .map((b) => ({ ...b, r: rate(b.o), gap: rate(b.o) != null && bench[b.s] != null ? (rate(b.o) - bench[b.s]) * 100 : null }))
+    .sort((a, b) => (a.r ?? 2) - (b.r ?? 2));
+  const rowH = 28;
+  const narrow = box.clientWidth < 480;
+  const m = { l: narrow ? 132 : 200, r: 56, t: 4, b: 24 };
+  const { svg, w, h } = newSvg(box, rows.length * rowH + m.t + m.b);
+  const max = niceMax(Math.max(0.5, ...rows.map((r) => r.r || 0), ...bench.filter(Boolean)));
+  const sx = linear(0, max, m.l, w - m.r);
+  for (let v = 0; v <= max + 1e-9; v += 0.2) {
+    el("line", { x1: sx(v), x2: sx(v), y1: m.t, y2: h - m.b, stroke: v === 0 ? COLOR.line : COLOR.grid }, svg);
+    text(svg, sx(v), h - 6, Math.round(v * 100) + "%", { "text-anchor": "middle", fill: COLOR.muted, "font-size": 12 });
+  }
+  rows.forEach((b, k) => {
+    const y = m.t + k * rowH;
+    const small = b.o.n < MIN_N;
+    let name = b.name;
+    if (narrow && name.length > 18) name = name.replace("Retriever", "Retr.").replace("Shorthair", "SH").replace("Medium Hair", "MH").replace("Longhair", "LH").replace("Australian", "Aus.");
+    text(svg, m.l - 10, y + rowH / 2 + 4, name, { "text-anchor": "end", "font-size": 13, fill: COLOR.ink });
+    const g = el("g", { opacity: small ? 0.35 : 1 }, svg);
+    if (b.r != null) {
+      const bh = 14, by = y + (rowH - bh) / 2;
+      el("path", { d: barPath(sx(0), by, Math.max(1, sx(b.r) - sx(0)), bh, "right"), fill: SPECIES_COLOR[b.s] }, g);
+      const bx = sx(bench[b.s]); // species rate tick for this row
+      el("line", { x1: bx, x2: bx, y1: y + 4, y2: y + rowH - 4, stroke: COLOR.ink, "stroke-width": 2 }, g);
+      if (!small) text(svg, Math.max(sx(b.r), bx) + 7, y + rowH / 2 + 4, pts(b.gap).replace(" pts", ""), { "font-size": 12, fill: COLOR.muted, "font-variant-numeric": "tabular-nums" });
+    }
+    const hit = el("rect", { x: 0, y, width: w, height: rowH, fill: "transparent" }, svg);
+    hover(hit, () => `<div class="t">${esc(b.name)}</div>${tipRow("Adoption rate", pct(b.r), SPECIES_COLOR[b.s], MARKER[b.s])}${tipRow(`All ${SPECIES_PLURAL[b.s].toLowerCase()}`, pct(bench[b.s]))}${tipRow("Gap", pts(b.gap))}${tipRow("Outcomes", fmtInt(b.o.n))}<div class="m">Select to open in section 4</div>`);
+    hit.addEventListener("click", () => { S.breed = b.i; document.getElementById("f-breed").value = b.i; renderBreedDetail(); document.getElementById("breed").scrollIntoView(); hideTip(); });
+  });
+  legend("lg-breeds", [...shownSpecies().map((s) => [SPECIES_PLURAL[s], SPECIES_COLOR[s]]), ["Rate for the whole species", COLOR.ink, "tick"]]);
+  table("t-breeds", ["Breed", "Species", "Rate", "Species rate", "Gap", "Outcomes"], rows.map((b) => [b.name, b.species, pct(b.r), pct(bench[b.s]), pts(b.gap), fmtInt(b.o.n)]));
+  return rows;
+}
+
+function renderDriversText(age, breeds) {
+  const di = age.sp.indexOf(0);
+  let ageLine;
+  if (di >= 0 && age.rates[di][0] && age.rates[di][3]) {
+    ageLine = `Age, above all for dogs. <strong>${pct(age.rates[di][0], 0)}</strong> of puppies under one are adopted, against <strong>${pct(age.rates[di][3], 0)}</strong> of dogs aged eight and over: a puppy is ${(age.rates[di][0] / age.rates[di][3]).toFixed(1)} times as likely to find a home.`;
+  } else {
+    ageLine = `Kittens do best: <strong>${pct(age.rates[0][0], 0)}</strong> are adopted, and the rate drops to <strong>${pct(age.rates[0][1], 0)}</strong> for cats aged one to three.`;
+  }
+  document.getElementById("a-drivers-age").innerHTML = ageLine;
+  const worst = breeds.find((b) => b.o.n >= MIN_N && b.gap != null);
+  document.getElementById("a-drivers-breed").innerHTML = worst
+    ? `Breed matters too. Among the common breeds, ${esc(worst.name)} has the lowest adoption rate in this selection, ${pct(worst.r, 0)}, which is ${absPts(worst.gap)} ${worst.gap < 0 ? "below" : "above"} the rate for all ${worst.species.toLowerCase()}s.${worst.name === "Pit Bull Mix" ? " It is also the most common dog in the shelter. Part of the gap comes from age and from dogs going home to their owners." : ""}`
+    : "Breed matters too, but no common breed has enough outcomes in this selection to compare.";
+}
+
+function seqColor(t) {
+  // Sequential single hue: wash (#F2F7F3) to deep sage (#22372B), interpolated in RGB.
+  const a = [242, 247, 243], b = [34, 55, 43];
+  t = Math.max(0, Math.min(1, t));
+  return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")})`;
+}
+
+function renderSeason() {
+  const months = MONTHS.map((_, i) => agg((c) => baseFilter(c) && c[3] === i + 1));
+  const rates = months.map(rate);
+  const overall = rate(agg(baseFilter));
+  const valid = rates.map((r, i) => ({ r, i })).filter((d) => d.r != null && months[d.i].n >= MIN_N);
+  const lo = valid.reduce((a, b) => (b.r < a.r ? b : a), valid[0]);
+  const hi = valid.reduce((a, b) => (b.r > a.r ? b : a), valid[0]);
+
+  // Month columns with the period average as the reference line.
+  const box = document.getElementById("c-month");
+  const { svg, w, h } = newSvg(box, 260);
+  const m = { l: 44, r: 4, t: 20, b: 28 };
+  const max = niceMax(Math.max(...rates.filter((v) => v != null)));
+  const sy = linear(0, max, h - m.b, m.t);
+  yAxis(svg, sy, m.l, w - m.r, max, max > 0.5 ? 0.2 : 0.1);
+  const band = (w - m.l - m.r) / 12, bw = Math.min(26, band - 6);
+  if (overall != null) el("line", { x1: m.l, x2: w - m.r, y1: sy(overall), y2: sy(overall), stroke: COLOR.ink, "stroke-width": 1.5 }, svg);
+  rates.forEach((v, i) => {
+    const x = m.l + band * i + (band - bw) / 2;
+    text(svg, x + bw / 2, h - 9, w < 440 ? MONTHS[i][0] : MONTHS[i], { "text-anchor": "middle", fill: COLOR.muted, "font-size": 12 });
+    if (v == null) return;
+    const isLo = lo && i === lo.i, isHi = hi && i === hi.i;
+    const fill = isHi ? COLOR.dog : isLo ? COLOR.deep : "#B8CDBF";
+    const p = el("path", { d: barPath(x, sy(v), bw, sy(0) - sy(v), "up"), fill }, svg);
+    if (isLo || isHi) text(svg, x + bw / 2, sy(v) - 6, pct(v, 0), { "text-anchor": "middle", "font-size": 12, "font-weight": 700 });
+    hover(p, () => `<div class="t">${MONTHS_LONG[i]}, ${rangeLabel()}</div>${tipRow("Adoption rate", pct(v), fill)}${tipRow("vs average", pts((v - overall) * 100))}${tipRow("Outcomes", fmtInt(months[i].n))}`);
+  });
+  legend("lg-month", [["Strongest month", COLOR.dog], ["Weakest month", COLOR.deep], [`Average, ${pct(overall, 0)}`, COLOR.ink, "line"]]);
+  document.getElementById("cap-month").textContent = `${subjectLabel()[0].toUpperCase() + subjectLabel().slice(1)}, ${rangeLabel()} combined`;
+  table("t-month", ["Month", "Rate", "Outcomes"], months.map((o, i) => [MONTHS_LONG[i], pct(rates[i]), fmtInt(o.n)]));
+
+  document.getElementById("a-season").innerHTML = lo && hi
+    ? `${lo.i >= 2 && lo.i <= 4 ? "In spring. " : ""}${MONTHS_LONG[lo.i]} is the weakest month, at <strong>${pct(lo.r, 0)}</strong>. ${MONTHS_LONG[hi.i]} is the strongest, at <strong>${pct(hi.r, 0)}</strong>, against an average of ${pct(overall, 0)} for ${rangeLabel()}.`
+    : "There are not enough outcomes in this selection to compare months.";
+
+  // Heatmap
+  const hbox = document.getElementById("c-heat");
+  const ys = yearsInRange();
+  const cells = ys.map((y) => MONTHS.map((_, i) => agg((c) => inSpecies(c[0]) && inAge(c[2]) && c[1] === y && c[3] === i + 1)));
+  const flat = cells.flat();
+  const cr = flat.map(rate).filter((v, k) => v != null && flat[k].n >= MIN_N);
+  const cmin = Math.min(...cr), cmax = Math.max(...cr);
+  const cw = Math.max(260, hbox.clientWidth);
+  const ml = 44, mt = 20;
+  const cellW = (cw - ml) / 12, cellH = Math.min(32, Math.max(20, cellW * 0.6));
+  const { svg: hs } = newSvg(hbox, mt + ys.length * cellH + 4);
+  MONTHS.forEach((mo, i) => text(hs, ml + cellW * i + cellW / 2, 13, cellW < 30 ? mo[0] : mo, { "text-anchor": "middle", fill: COLOR.muted, "font-size": 12 }));
+  ys.forEach((y, r) => {
+    text(hs, ml - 8, mt + r * cellH + cellH / 2 + 4, String(D.meta.years[y]), { "text-anchor": "end", fill: COLOR.muted, "font-size": 12 });
+    cells[r].forEach((o, i) => {
+      const v = rate(o), small = o.n < MIN_N;
+      const t = v == null ? 0 : (v - cmin) / (cmax - cmin || 1);
+      const rect = el("rect", { x: ml + cellW * i + 1, y: mt + r * cellH + 1, width: cellW - 2, height: cellH - 2, rx: 3, fill: v == null || small ? "#F4F5F4" : seqColor(0.06 + t * 0.94) }, hs);
+      if (cellW >= 36 && v != null && !small) text(hs, ml + cellW * i + cellW / 2, mt + r * cellH + cellH / 2 + 4, Math.round(v * 100), { "text-anchor": "middle", "font-size": 12, fill: t > 0.45 ? COLOR.white : COLOR.ink, "pointer-events": "none" });
+      hover(rect, () => `<div class="t">${MONTHS_LONG[i]} ${D.meta.years[y]}</div>${tipRow("Adoption rate", small ? "too few outcomes" : pct(v))}${tipRow("Outcomes", fmtInt(o.n))}`,
+        () => rect.setAttribute("stroke", COLOR.ink), () => rect.removeAttribute("stroke"));
+    });
+  });
+  document.getElementById("lg-heat").innerHTML = `<span>${pct(cmin, 0)}</span><span style="display:inline-block;width:140px;height:10px;border-radius:5px;background:linear-gradient(90deg,${seqColor(0.06)},${seqColor(1)})"></span><span>${pct(cmax, 0)}</span>`;
+  table("t-heat", ["Year", ...MONTHS], ys.map((y, r) => [D.meta.years[y], ...cells[r].map((o) => pct(rate(o), 0))]));
+}
+
+function renderBreedDetail() {
+  const b = D.breeds[S.breed], s = D.meta.species.indexOf(b.species);
+  const ys = yearsInRange();
+  const tot = aggBreed((c) => c[0] === S.breed && inYears(c[1]) && inAge(c[2]));
+  const bench = benchmark(s);
+  const r = rate(tot);
+  const gap = r != null && bench != null ? (r - bench) * 100 : null;
+  const plural = SPECIES_PLURAL[s].toLowerCase();
+  stats("kpis-breed", [
+    [fmtInt(tot.n), `outcomes, ${rangeLabel()}${S.age === "all" ? "" : `, aged ${ageText(+S.age)}`}`],
+    [pct(r), S.excl ? "of adoptable animals adopted" : "adopted"],
+    [pts(gap), `against all ${plural} (${pct(bench)})`],
+    [pct(tot.n ? tot.rto / tot.n : null), "returned to their owner"],
+  ]);
+  const bo = ys.map((y) => aggBreed((c) => c[0] === S.breed && c[1] === y && inAge(c[2])));
+  const so = ys.map((y) => agg((c) => c[0] === s && c[1] === y && inAge(c[2])));
+  const series = [
+    { name: b.name, short: "Breed", color: SPECIES_COLOR[s], marker: MARKER[s], weight: 2.5, values: bo.map((o) => (o.n >= MIN_N ? rate(o) : null)), ns: bo.map((o) => o.n) },
+    { name: `All ${plural}`, short: `All ${plural}`, color: "#8A968F", values: so.map(rate), ns: so.map((o) => o.n) },
+  ];
+  document.getElementById("h-breed-trend").textContent = `${b.name}: adoption rate by year`;
+  legend("lg-breed", [[b.name, SPECIES_COLOR[s], "line"], [`All ${plural}`, "#8A968F", "line"]]);
+  lineChart(document.getElementById("c-breed"), { series, years: ys, height: 280 });
+  table("t-breed", ["Year", "Breed rate", "Breed outcomes", `All ${plural}`], ys.map((y, i) => [D.meta.years[y], pct(series[0].values[i]), fmtInt(bo[i].n), pct(series[1].values[i])]));
+  document.getElementById("a-breed").innerHTML = tot.n < MIN_N
+    ? `Only ${fmtInt(tot.n)} ${esc(b.name)} outcomes match these filters. Widen the years or the age group.`
+    : `${pct(r, 0)} of ${esc(b.name)} outcomes were adoptions, ${absPts(gap)} ${gap < 0 ? "below" : "above"} the rate for all ${plural}.`;
+}
+
+function renderAll() {
+  renderOverview();
+  const age = renderAge();
+  const breeds = renderBreeds();
+  renderDriversText(age, breeds);
+  renderSeason();
+  renderBreedDetail();
+}
+
+/* ---------- controls ---------- */
+function setSeg(id, v) { document.querySelectorAll(`#${id} button`).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === v))); }
+function initControls() {
+  const yrs = D.meta.years;
+  const y0 = document.getElementById("f-y0"), y1 = document.getElementById("f-y1"), age = document.getElementById("f-age"), breed = document.getElementById("f-breed");
+  y0.innerHTML = y1.innerHTML = yrs.map((y, i) => `<option value="${i}">${y}</option>`).join("");
+  age.innerHTML = `<option value="all">all ages</option>` + D.meta.ages.map((a, i) => `<option value="${i}">${i === 0 ? "under 1 year" : "aged " + ageText(i) + " years"}</option>`).join("");
+  breed.innerHTML = D.meta.species.map((s) => `<optgroup label="${s}s">${D.breeds.map((b, i) => (b.species === s ? `<option value="${i}">${esc(b.name)}</option>` : "")).join("")}</optgroup>`).join("");
+  const reset = () => {
+    Object.assign(S, { species: "all", y0: 0, y1: yrs.length - 1, age: "all", excl: false, breed: D.breeds.findIndex((b) => b.name === "Pit Bull Mix") });
+    y0.value = S.y0; y1.value = S.y1; age.value = "all"; breed.value = S.breed; setSeg("f-species", "all"); setSeg("f-rate", "all");
+  };
+  reset();
+  document.getElementById("f-species").addEventListener("click", (e) => {
+    const v = e.target.dataset && e.target.dataset.v; if (!v) return;
+    S.species = v; setSeg("f-species", v);
+    // Keep the breed detail on a breed of the chosen species.
+    if (v !== "all" && D.breeds[S.breed].species !== D.meta.species[+v]) { S.breed = D.breeds.findIndex((b) => b.species === D.meta.species[+v]); breed.value = S.breed; }
+    renderAll();
+  });
+  document.getElementById("f-rate").addEventListener("click", (e) => { const v = e.target.dataset && e.target.dataset.v; if (!v) return; S.excl = v === "excl"; setSeg("f-rate", v); renderAll(); });
+  y0.addEventListener("change", () => { S.y0 = +y0.value; if (S.y0 > S.y1) { S.y1 = S.y0; y1.value = S.y1; } renderAll(); });
+  y1.addEventListener("change", () => { S.y1 = +y1.value; if (S.y1 < S.y0) { S.y0 = S.y1; y0.value = S.y0; } renderAll(); });
+  age.addEventListener("change", () => { S.age = age.value; renderAll(); });
+  breed.addEventListener("change", () => { S.breed = +breed.value; renderBreedDetail(); });
+  document.getElementById("f-reset").addEventListener("click", () => { reset(); renderAll(); });
+  let t, lastW = innerWidth;
+  addEventListener("resize", () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(t); t = setTimeout(renderAll, 120); });
+}
+
+fetch("data/dashboard.json")
+  .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then((json) => { D = json; initControls(); renderAll(); })
+  .catch((e) => {
+    const box = document.getElementById("app-error");
+    box.hidden = false;
+    box.innerHTML = `<strong>Could not load data/dashboard.json</strong> (${esc(e.message)}). If you opened this file directly, serve the folder instead with <code>python -m http.server -d docs</code>, then open <a href="http://localhost:8000">localhost:8000</a>.`;
+  });
+</script>
+</body>
+</html>
